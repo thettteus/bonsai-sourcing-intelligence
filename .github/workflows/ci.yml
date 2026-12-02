@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no moving major tag; pin the full version.
+      - uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.11.28"
           enable-cache: true
