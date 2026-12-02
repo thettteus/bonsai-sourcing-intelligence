@@ -1,4 +1,10 @@
-.PHONY: install install-api install-ui lint lint-api lint-ui fmt test test-api test-ui dev-api dev-ui
+.PHONY: install install-api install-ui lint lint-api lint-ui fmt test test-api test-ui dev-api dev-ui db-up up down
+
+# Optional local overrides (see .env.example); defaults match compose.yaml.
+-include .env
+DATABASE_URL ?= postgresql+psycopg://bonsai:bonsai@127.0.0.1:5432/bonsai
+TEST_DATABASE_URL ?= postgresql+psycopg://bonsai:bonsai@127.0.0.1:5432/bonsai_test
+export DATABASE_URL TEST_DATABASE_URL
 
 install: install-api install-ui
 
@@ -24,7 +30,7 @@ fmt:
 
 test: test-api test-ui
 
-test-api:
+test-api: db-up
 	uv run pytest
 
 test-ui:
@@ -35,3 +41,12 @@ dev-api:
 
 dev-ui:
 	npm --prefix ui run dev
+
+db-up:
+	docker compose up -d --wait db
+
+up:
+	docker compose up --build -d --wait
+
+down:
+	docker compose down
