@@ -146,12 +146,14 @@ Configure one solver worker and fixed seed for reproducible small fixtures; wall
 
 ## 7. API contract (proposed; finalize before implementing)
 
-- `GET /health` — application readiness, DB and active snapshot availability/version. Distinguish liveness/readiness if needed.
-- `GET /catalog/products`, `GET /catalog/suppliers`, `GET /catalog/offers` — paginated/filterable persisted data, source freshness and snapshot version; use stable IDs.
-- `POST /imports/preview` — multipart file and entity/supplier context; returns import ID, inferred mappings, bounded row preview and review state. No active catalog mutation.
-- `POST /imports/{id}/validate` — corrected mappings/context, returns validated preview/counts/rejections; revisions must be tied to the exact reviewed input.
-- `POST /imports/{id}/commit` — explicitly approved revision, publish once idempotently; return counts/version. Reject stale/unvalidated revision. `GET /imports/{id}` may expose state/summary.
-- `POST /quote` — items, deadline_days, time_limit_s, optional supplier freight overrides and optional pinned input_version (the snapshot version). Returns request_id, input_version, model_version, status, allocation, totals, baseline, savings, shortages, gap and timing. Pin one immutable snapshot per request; if a supplied version cannot be resolved, return a clear conflict/error rather than silently switching data.
+All API routes are served under `/api`; every other path belongs to the UI (ADR 0001).
+
+- `GET /api/health` — application readiness, DB and active snapshot availability/version. Distinguish liveness/readiness if needed.
+- `GET /api/catalog/products`, `GET /api/catalog/suppliers`, `GET /api/catalog/offers` — paginated/filterable persisted data, source freshness and snapshot version; use stable IDs.
+- `POST /api/imports/preview` — multipart file and entity/supplier context; returns import ID, inferred mappings, bounded row preview and review state. No active catalog mutation.
+- `POST /api/imports/{id}/validate` — corrected mappings/context, returns validated preview/counts/rejections; revisions must be tied to the exact reviewed input.
+- `POST /api/imports/{id}/commit` — explicitly approved revision, publish once idempotently; return counts/version. Reject stale/unvalidated revision. `GET /api/imports/{id}` may expose state/summary.
+- `POST /api/quote` — items, deadline_days, time_limit_s, optional supplier freight overrides and optional pinned input_version (the snapshot version). Returns request_id, input_version, model_version, status, allocation, totals, baseline, savings, shortages, gap and timing. Pin one immutable snapshot per request; if a supplied version cannot be resolved, return a clear conflict/error rather than silently switching data.
 - Validation failures 422, unsupported/oversized uploads 4xx, absent ready dataset 503, stale revision/version conflict 409. All solver statuses (`OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, `TIMEOUT_NO_SOLUTION`) use HTTP 200; failed verification and unexpected failures use 500. Never disclose stack traces to the UI.
 
 Use synchronous bounded solve work off the async event loop (e.g. synchronous route/threadpool) with limited concurrent calls; avoid unbounded solve queues. For interactive scenarios, debounce UI requests, ignore stale responses by request sequence, and allow reset. Start with one solve at a time client-side plus latest pending state; aborting an HTTP request does not guarantee server solver cancellation. No WebSocket or background-job framework for V1.
