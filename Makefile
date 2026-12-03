@@ -1,4 +1,4 @@
-.PHONY: install install-api install-ui lint lint-api lint-ui fmt test test-api test-ui dev-api dev-ui db-up up down
+.PHONY: install install-api install-ui lint lint-api lint-ui fmt test test-api test-ui dev-api dev-ui db-up seed up down
 
 # Optional local overrides (see .env.example); defaults match compose.yaml.
 -include .env
@@ -44,6 +44,11 @@ dev-ui:
 
 db-up:
 	docker compose up -d --wait db
+
+# Migrate, then add the fictional master data; safe to repeat.
+seed: db-up
+	uv run alembic upgrade head
+	uv run python -m bonsai.db.seed
 
 up:
 	docker compose up --build -d --wait
