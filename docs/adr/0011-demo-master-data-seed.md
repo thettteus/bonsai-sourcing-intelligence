@@ -10,7 +10,7 @@
 ## Decision
 
 - **Content:** `src/bonsai/db/seed.py` holds the fictional suppliers, 5 container sizes (1, 3, 5, 7, 15 gal), 10 plants and 15 products as Python data. Offers are not seeded; they arrive through an offers import.
-- **Run:** `make seed` migrates and seeds in one transaction. It inserts missing rows only (`ON CONFLICT DO NOTHING`), so a rerun adds nothing and never overwrites a row that changed later.
+- **Run:** `make seed` runs the migrations, then inserts the seed in one transaction. It inserts missing rows only (`ON CONFLICT DO NOTHING`), so a rerun adds nothing and never overwrites a row that changed later.
 - **Aliases are stored already normalized** (lowercase ASCII, no punctuation, single spaces), so the matcher can compare normalized input to stored aliases without normalizing the table.
 
 ## Alternatives considered
